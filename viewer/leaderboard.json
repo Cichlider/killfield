@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28T07:55:52.334Z",
+  "updated": "2026-11-28T23:27:17.952Z",
   "entries": [
     {
       "name": "Human",
@@ -1491,6 +1491,27 @@
       "trackHash": "b3ca580ff28bf3d6658b1ddcd434675b",
       "replay": "replays/b3ca580ff28bf3d6658b1ddcd434675b.json",
       "verifiedAt": "2026-11-09T02:21:59.708Z"
+    },
+    {
+      "name": "hi",
+      "github": null,
+      "submitter": "a566ddbfca888d09",
+      "board": "hybrid",
+      "score": 7,
+      "wins": 7,
+      "losses": 15,
+      "doubleKills": 3,
+      "rounds": 25,
+      "seed": 795445417,
+      "frames": 8640,
+      "playerClass": "human",
+      "hybridMovementMatch": 0.19953703703703704,
+      "hybridMovementMatches": 1724,
+      "hybridMovementFrames": 8640,
+      "issue": 138,
+      "trackHash": "ed17c2326b361c2aef66da3dcf5c0747",
+      "replay": "replays/ed17c2326b361c2aef66da3dcf5c0747.json",
+      "verifiedAt": "2026-11-28T23:27:17.951Z"
     },
     {
       "name": "unknown",
