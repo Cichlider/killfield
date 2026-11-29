@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28T23:27:17.952Z",
+  "updated": "2026-11-29T08:21:04.072Z",
   "entries": [
     {
       "name": "Human",
@@ -1638,6 +1638,27 @@
       "trackHash": "42cad3ff37346cf4880bfcd9aca25e29",
       "replay": "replays/42cad3ff37346cf4880bfcd9aca25e29.json",
       "verifiedAt": "2026-11-03T00:16:04.173Z"
+    },
+    {
+      "name": "wow",
+      "github": null,
+      "submitter": "a566ddbfca888d09",
+      "board": "hybrid",
+      "score": 6,
+      "wins": 6,
+      "losses": 15,
+      "doubleKills": 4,
+      "rounds": 25,
+      "seed": 3678331773,
+      "frames": 10166,
+      "playerClass": "human",
+      "hybridMovementMatch": 0.18414322250639387,
+      "hybridMovementMatches": 1872,
+      "hybridMovementFrames": 10166,
+      "issue": 139,
+      "trackHash": "a1731c0d65d38d5f93b2f6d41a41e8ca",
+      "replay": "replays/a1731c0d65d38d5f93b2f6d41a41e8ca.json",
+      "verifiedAt": "2026-11-29T08:21:04.071Z"
     },
     {
       "name": "unknown",
