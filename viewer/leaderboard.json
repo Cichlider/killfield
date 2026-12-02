@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T08:21:04.072Z",
+  "updated": "2026-12-02T06:44:05.580Z",
   "entries": [
     {
       "name": "Human",
@@ -21,6 +21,27 @@
       "trackHash": "f0d34e0d49ac79d398e62b8e7d54b8f8",
       "replay": "replays/f0d34e0d49ac79d398e62b8e7d54b8f8.json",
       "verifiedAt": "2026-10-15T11:40:43.561Z"
+    },
+    {
+      "name": "DeepTrouble",
+      "github": null,
+      "submitter": "355a529a57bddd11",
+      "board": "hybrid",
+      "score": 56,
+      "wins": 56,
+      "losses": 36,
+      "doubleKills": 8,
+      "rounds": 100,
+      "seed": 2402170245,
+      "frames": 30352,
+      "playerClass": "human",
+      "hybridMovementMatch": 0.16176858197153401,
+      "hybridMovementMatches": 4910,
+      "hybridMovementFrames": 30352,
+      "issue": 140,
+      "trackHash": "2cd2ba15a79ef8c7bbad98d93dd75c9e",
+      "replay": "replays/2cd2ba15a79ef8c7bbad98d93dd75c9e.json",
+      "verifiedAt": "2026-12-02T06:44:05.579Z"
     },
     {
       "name": "Human",
