@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T06:44:05.580Z",
+  "updated": "2026-12-03T02:41:12.338Z",
   "entries": [
     {
       "name": "Human",
@@ -1050,6 +1050,27 @@
       "trackHash": "3903c222731569e33c1b6e81c3a14ae0",
       "replay": "replays/3903c222731569e33c1b6e81c3a14ae0.json",
       "verifiedAt": "2026-11-10T18:22:11.494Z"
+    },
+    {
+      "name": "haha",
+      "github": null,
+      "submitter": "5c4a46cee2eb3d30",
+      "board": "hybrid",
+      "score": 9,
+      "wins": 9,
+      "losses": 15,
+      "doubleKills": 2,
+      "rounds": 26,
+      "seed": 1493095239,
+      "frames": 11366,
+      "playerClass": "human",
+      "hybridMovementMatch": 0.18133028330107337,
+      "hybridMovementMatches": 2061,
+      "hybridMovementFrames": 11366,
+      "issue": 142,
+      "trackHash": "8a7a79fc821d46eb64005c9692acec9b",
+      "replay": "replays/8a7a79fc821d46eb64005c9692acec9b.json",
+      "verifiedAt": "2026-12-03T02:41:12.338Z"
     },
     {
       "name": "kaag's sub 10 ig",
