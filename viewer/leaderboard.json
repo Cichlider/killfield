@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T07:31:42.142Z",
+  "updated": "2026-12-03T07:39:27.567Z",
   "entries": [
     {
       "name": "Human",
@@ -1428,6 +1428,27 @@
       "trackHash": "3215b307c113cd983645269632783f12",
       "replay": "replays/3215b307c113cd983645269632783f12.json",
       "verifiedAt": "2026-11-09T01:57:26.555Z"
+    },
+    {
+      "name": "haha",
+      "github": null,
+      "submitter": "5c4a46cee2eb3d30",
+      "board": "hybrid",
+      "score": 7,
+      "wins": 7,
+      "losses": 14,
+      "doubleKills": 2,
+      "rounds": 23,
+      "seed": 4207332838,
+      "frames": 7564,
+      "playerClass": "human",
+      "hybridMovementMatch": 0.17689053410893707,
+      "hybridMovementMatches": 1338,
+      "hybridMovementFrames": 7564,
+      "issue": 144,
+      "trackHash": "e4a0b81a4efcc0daffcd728766412810",
+      "replay": "replays/e4a0b81a4efcc0daffcd728766412810.json",
+      "verifiedAt": "2026-12-03T07:39:27.567Z"
     },
     {
       "name": "kaag's 2nd (bruh)",
