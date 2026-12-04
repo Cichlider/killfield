@@ -1,28 +1,19 @@
-// Native WebAssembly bridge for the Neon pure-network bots:
-//   kind 0 = Neon 1       (m1_v2_480m.v4net, V2 480M pure net)
-//   kind 1 = Neon 1.5     (v3_1300m_256_ema.v4net3, V3 1.3B 256 pure net)
-//   kind 2 = Neon 2       (v35_wide_512_ema.v4net3, V3.5 512 pure net, FP16)
-//   kind 3 = Neon 3       (g4_hydra_valcal.v4net4, Gen 4 512 pure net, FP16)
-//   kind 4 = Neon 3激进版 (g4_expl_agg_bonus.v4net4, Gen 4 Aggressive 512, FP16)
+// Native WebAssembly bridge for Neon 3 pure-network bots:
+//   kind 0 = Neon 3            (g4_hydra_valcal.v4net4, Gen 4 512 pure net)
+//   kind 1 = Neon 3 Aggressive (g4_expl_agg_bonus.v4net4, Gen 4 Aggressive 512)
 //
 // ZERO shadow simulator: every frame builds v4::PublicFrame directly from the
-// authoritative kf_engine.wasm render buffer + schema-24 observation, so Neon
-// bots can NEVER desync from the live game (human play, continuous inputs,
-// immediate fire, wheel instant-turn, Laika, Killfield, C9, or long matches).
-#include "v4/vec_env.hpp"
-#include "v4/features.hpp"
-#include "v4/nn_runtime.hpp"
-#include "v4/v3_features.hpp"
-#include "v4/v3_nn_runtime.hpp"
-#include "v4/v35_nn_runtime.hpp"
+// authoritative kf_engine.wasm render buffer + schema-24 observation, so Neon 3
+// can never desync from the live game (human play, continuous inputs, immediate
+// fire, wheel instant-turn, Laika, Killfield, or long matches).
 #include "v4/g4_features.hpp"
 #include "v4/g4_schema.hpp"
+#include "v4/nn_runtime.hpp"
 
 #include <emscripten/emscripten.h>
 #include <immintrin.h>
 #include <algorithm>
 #include <array>
-#include <cfloat>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -99,98 +90,6 @@ void simd_linear(const v4::Linear<Out, In>& params, const float* input, float* o
     }
 }
 
-template<int H>
-void v35_layer_norm(const v4::V35Norm<H>& params, const float* input, float* output) {
-    double sum = 0.0;
-    for (int i = 0; i < H; ++i) sum += input[i];
-    const double mean = sum / H;
-    double sq = 0.0;
-    for (int i = 0; i < H; ++i) {
-        const double d = input[i] - mean;
-        sq += d * d;
-    }
-    const float inv_std = float(1.0 / std::sqrt(sq / H + 1e-5));
-    for (int i = 0; i < H; ++i)
-        output[i] = float(input[i] - mean) * inv_std * params.weight[i] + params.bias[i];
-}
-
-template<std::size_t N>
-void v35_silu(std::array<float, N>& values) {
-    for (float& v : values) v /= 1.0f + std::exp(-v);
-}
-
-struct V35Pure512 {
-    v4::V35Weights<512> w;
-
-    static std::unique_ptr<V35Pure512> load(const char* path) {
-        if (!path) return {};
-        std::ifstream file(path, std::ios::binary);
-        char magic[8];
-        std::array<std::int32_t, v4::V3_NET_HEADER.size()> dims;
-        if (!file.read(magic, sizeof(magic)) ||
-            !file.read(reinterpret_cast<char*>(dims.data()), sizeof(dims)) ||
-            std::memcmp(magic, v4::V3_NET_MAGIC, sizeof(magic)) != 0)
-            return {};
-        auto expected = v4::V3_NET_HEADER;
-        expected[5] = 512;
-        if (dims != expected) return {};
-        auto net = std::make_unique<V35Pure512>();
-        const std::size_t n_floats = sizeof(net->w) / sizeof(float);
-        const auto pos = file.tellg();
-        file.seekg(0, std::ios::end);
-        const std::size_t rem = std::size_t(file.tellg() - pos);
-        file.seekg(pos);
-        if (rem == n_floats * sizeof(std::uint16_t)) {
-            if (!read_fp16_floats(file, reinterpret_cast<float*>(&net->w), n_floats)) return {};
-        } else {
-            if (!file.read(reinterpret_cast<char*>(&net->w), sizeof(net->w)) ||
-                file.peek() != std::char_traits<char>::eof())
-                return {};
-        }
-        return net;
-    }
-
-    void forward(const float* self, const float* bullets, const float* mask, float* logits) const {
-        std::array<float, v4::V3_BULLET_HIDDEN> mean{}, highest;
-        highest.fill(-FLT_MAX);
-        int count = 0;
-        for (int k = 0; k < v4::V3_MAX_BULLETS; ++k) {
-            if (!(mask[k] > 0.5f)) continue;
-            ++count;
-            std::array<float, v4::V3_BULLET_HIDDEN> first, second;
-            simd_linear(w.bullet_fc1, bullets + k * v4::V3_BULLET_DIM, first.data());
-            v35_silu(first);
-            simd_linear(w.bullet_fc2, first.data(), second.data());
-            v35_silu(second);
-            for (int j = 0; j < v4::V3_BULLET_HIDDEN; ++j) {
-                mean[j] += second[j];
-                highest[j] = std::max(highest[j], second[j]);
-            }
-        }
-        if (count == 0) highest.fill(0.0f);
-        else for (float& x : mean) x /= float(count);
-
-        std::array<float, v4::V3_NET_INPUT> joined;
-        std::copy_n(self, v4::V3_SELF_DIM, joined.data());
-        std::copy(mean.begin(), mean.end(), joined.data() + v4::V3_SELF_DIM);
-        std::copy(highest.begin(), highest.end(), joined.data() + v4::V3_SELF_DIM + v4::V3_BULLET_HIDDEN);
-
-        std::array<float, 512> x, norm, inner, delta;
-        simd_linear(w.input_fc, joined.data(), inner.data());
-        v35_layer_norm(w.input_norm, inner.data(), x.data());
-        v35_silu(x);
-        for (const auto& block : w.residual) {
-            v35_layer_norm(block.norm, x.data(), norm.data());
-            simd_linear(block.fc1, norm.data(), inner.data());
-            v35_silu(inner);
-            simd_linear(block.fc2, inner.data(), delta.data());
-            for (int j = 0; j < 512; ++j) x[j] += delta[j];
-        }
-        v35_layer_norm(w.output_norm, x.data(), norm.data());
-        simd_linear(w.policy, norm.data(), logits);
-    }
-};
-
 struct G4Block512 {
     v4::Linear<512, 512> fc1;
     float s1[512];
@@ -208,7 +107,7 @@ struct G4PolicyWeights512 {
     float sink[K];
     v4::Linear<512, v4::G4_NET_INPUT> in_fc;
     float in_scale[512];
-    G4Block512 blocks[4]; // 2 stem + 2 policy
+    G4Block512 blocks[4]; // 2 shared stem + 2 policy tower
     v4::Linear<v4::G4_NUM_ACTIONS, 512> pol;
 };
 static_assert(sizeof(G4PolicyWeights512) == 2410738 * sizeof(float));
@@ -357,8 +256,6 @@ struct G4Pure512 {
     }
 };
 
-// Reconstruct v4::PublicFrame directly from kf_engine.wasm's live render buffer
-// + schema-24 observation (1038 floats). Zero shadow simulator, zero desync.
 int count_reachable(int w, int h, const std::uint8_t* cells, int sx, int sy) {
     if (sx < 0 || sx >= w || sy < 0 || sy >= h) return w * h;
     bool vis[tt::Round::max_cells]{};
@@ -381,27 +278,24 @@ int count_reachable(int w, int h, const std::uint8_t* cells, int sx, int sy) {
     return std::max(1, tail);
 }
 
-std::unique_ptr<v4::Net> g_v2;
-std::unique_ptr<v4::V3Net> g_v3;
-std::unique_ptr<V35Pure512> g_v35;
 std::unique_ptr<G4Pure512> g_g4;
 std::unique_ptr<G4Pure512> g_g4_agg;
 
 struct Bot {
-    int kind = 0; // 0=Neon1, 1=Neon1.5, 2=Neon2, 3=Neon3, 4=Neon3激进版
+    int kind = 0; // 0 = Neon 3, 1 = Neon 3 Aggressive
     int max_frames = 750;
     int last_round = -1;
     std::uint64_t round_start_frame = 0;
     bool has_prev = false;
     v4::PublicFrame prev_frame{};
     v4::G4MazeExt maze;
-    v4::SeatTracker tracker_v2;
-    v4::G4SeatTracker tracker_g4;
+    v4::G4SeatTracker tracker;
     int active_ticks = 0;
     int last_action = v4::IDLE_ACTION;
     std::uint32_t next_bullet_id = 0;
     double last_ms = 0.0;
 };
+
 struct BotSnapshot {
     int kind = 0;
     int max_frames = 750;
@@ -409,8 +303,7 @@ struct BotSnapshot {
     std::uint64_t round_start_frame = 0;
     bool has_prev = false;
     v4::PublicFrame prev_frame{};
-    v4::SeatTracker tracker_v2;
-    v4::G4SeatTracker tracker_g4;
+    v4::G4SeatTracker tracker;
     int active_ticks = 0;
     int last_action = v4::IDLE_ACTION;
     std::uint32_t next_bullet_id = 0;
@@ -432,12 +325,9 @@ extern "C" {
 
 EMSCRIPTEN_KEEPALIVE int v4_init() {
     if (g_g4 && g_g4_agg) return 1;
-    g_v2 = v4::Net::load("/w/m1_v2_480m.v4net");
-    g_v3 = v4::V3Net::load("/w/v3_1300m_256_ema.v4net3");
-    g_v35 = V35Pure512::load("/w/v35_wide_512_ema.v4net3");
     g_g4 = G4Pure512::load("/w/g4_hydra_valcal.v4net4");
     g_g4_agg = G4Pure512::load("/w/g4_expl_agg_bonus.v4net4");
-    if (!g_v2 || !g_v3 || !g_v35 || !g_g4 || !g_g4_agg) return 0;
+    if (!g_g4 || !g_g4_agg) return 0;
     v4::prewarm_footprints();
     return 1;
 }
@@ -445,7 +335,7 @@ EMSCRIPTEN_KEEPALIVE int v4_init() {
 EMSCRIPTEN_KEEPALIVE int v4_new(int kind, int max_frames) {
     auto b = std::make_unique<Bot>();
     b->kind = kind;
-    b->max_frames = (kind == 0) ? max_frames : 750;
+    b->max_frames = max_frames > 0 ? max_frames : 750;
     for (int i = 0; i < int(g_bots.size()); ++i) {
         if (!g_bots[i]) {
             g_bots[i] = std::move(b);
@@ -469,8 +359,6 @@ EMSCRIPTEN_KEEPALIVE int v4_act_live(int id, int seat, const float* render, cons
 
     const int w = int(render[0]);
     const int h = int(render[1]);
-    // Compute exact f64 scale & display_scale (render[2] is f32, which would fail
-    // MazeCache's exact `r.scale == 400.0 / (r.h + 0.125)` scale_id check!).
     const double scale = std::min(400.0 / (h + 0.125), 692.0 / (w + 0.125));
     const double half = std::floor(scale / 16.0);
     const int n_walls = int(render[5]);
@@ -501,8 +389,6 @@ EMSCRIPTEN_KEEPALIVE int v4_act_live(int id, int seat, const float* render, cons
     if (new_round) {
         b->round_start_frame = frame_num;
         b->next_bullet_id = 0;
-        // Extract exact interior maze wall bits directly from schema-24 obs map channels:
-        // base = (x * 10 + y) * 7; ch3 = bottom wall (interior y < h-1), ch4 = left wall (interior x > 0).
         for (int x = 0; x < w; ++x) {
             for (int y = 0; y < h; ++y) {
                 const int base = (x * 10 + y) * 7;
@@ -526,7 +412,6 @@ EMSCRIPTEN_KEEPALIVE int v4_act_live(int id, int seat, const float* render, cons
         cur.tanks[p] = {double(tp[0]), double(tp[1]), double(tp[2]), tp[3] > 0.5f, 0};
     }
 
-    // Reconstruct exact bullets from render positions + schema-24 velocity/owner/bounce/lifetime.
     const double facing = (cur.tanks[seat].rotation - 90.0) * tt::deg;
     const double cf = std::cos(facing), sf = std::sin(facing);
     const double speed_mag = (4.5 / 7.0) * (scale / 50.0);
@@ -560,7 +445,6 @@ EMSCRIPTEN_KEEPALIVE int v4_act_live(int id, int seat, const float* render, cons
         const bool bounced = bo[5] > 0.5f;
         const std::int16_t life = std::int16_t(std::clamp(int(std::lround(double(bo[6]) * 250.0)), 1, 250));
 
-        // Preserve monotonic bullet IDs across ticks so SeatTracker detects newly fired bullets.
         std::uint32_t bid = 0;
         if (!new_round && b->has_prev && frame_num == b->prev_frame.frame + 1) {
             double best_d2 = (scale * 0.45) * (scale * 0.45);
@@ -587,46 +471,22 @@ EMSCRIPTEN_KEEPALIVE int v4_act_live(int id, int seat, const float* render, cons
 
     if (new_round) {
         b->maze.rebuild(cur);
-        b->tracker_v2.reset();
-        b->tracker_g4.reset(cur, 0.0f, true);
+        b->tracker.reset(cur, 0.0f, true);
         b->active_ticks = 0;
         b->last_action = v4::IDLE_ACTION;
     } else if (frame_num > b->prev_frame.frame) {
         if (b->prev_frame.tanks[0].alive && b->prev_frame.tanks[1].alive) ++b->active_ticks;
-        if (b->kind == 0) {
-            b->tracker_v2.observe(b->prev_frame, cur, seat, b->last_action);
-        } else {
-            b->tracker_g4.observe(b->prev_frame, cur, seat, b->last_action);
-        }
+        b->tracker.observe(b->prev_frame, cur, seat, b->last_action);
     }
 
     int chosen = v4::IDLE_ACTION;
     if (!frozen && cur.tanks[seat].alive) {
         const int ticks = std::min(b->active_ticks, b->max_frames - 150);
-        if (b->kind == 3 || b->kind == 4) {
-            float self[v4::G4_SELF_DIM], bullets[v4::G4_MAX_BULLETS * v4::G4_BULLET_DIM], valid[v4::G4_MAX_BULLETS];
-            float logits[v4::G4_NUM_ACTIONS];
-            v4::extract_g4_features(cur, b->maze, b->tracker_g4, seat, ticks, self, bullets, valid);
-            (b->kind == 4 ? g_g4_agg : g_g4)->forward_policy(self, bullets, valid, logits);
-            chosen = int(std::max_element(logits, logits + v4::G4_NUM_ACTIONS) - logits);
-        } else if (b->kind == 1 || b->kind == 2) {
-            float self[v4::V3_SELF_DIM], bullets[v4::V3_MAX_BULLETS * v4::V3_BULLET_DIM], valid[v4::V3_MAX_BULLETS];
-            float logits[v4::V3_NUM_ACTIONS];
-            v4::extract_v3_features(cur, b->maze, b->tracker_g4, seat, ticks, self, bullets, valid);
-            if (b->kind == 2) {
-                g_v35->forward(self, bullets, valid, logits);
-            } else {
-                float wdl[v4::V3_WDL_DIM], legacy;
-                g_v3->forward(self, bullets, valid, logits, wdl, &legacy);
-            }
-            chosen = int(std::max_element(logits, logits + v4::V3_NUM_ACTIONS) - logits);
-        } else {
-            float self_feat[v4::SELF_DIM], bul_feat[v4::MAX_BULLETS * v4::BULLET_DIM], bul_mask[v4::MAX_BULLETS];
-            float logits[v4::NUM_ACTIONS], value = 0.0f;
-            v4::extract_features(cur, b->maze, b->tracker_v2, seat, self_feat, bul_feat, bul_mask);
-            g_v2->forward(self_feat, bul_feat, bul_mask, logits, &value);
-            chosen = int(std::max_element(logits, logits + v4::NUM_ACTIONS) - logits);
-        }
+        float self[v4::G4_SELF_DIM], bullets[v4::G4_MAX_BULLETS * v4::G4_BULLET_DIM], valid[v4::G4_MAX_BULLETS];
+        float logits[v4::G4_NUM_ACTIONS];
+        v4::extract_g4_features(cur, b->maze, b->tracker, seat, ticks, self, bullets, valid);
+        (b->kind == 1 ? g_g4_agg : g_g4)->forward_policy(self, bullets, valid, logits);
+        chosen = int(std::max_element(logits, logits + v4::G4_NUM_ACTIONS) - logits);
     }
 
     b->prev_frame = cur;
@@ -652,8 +512,7 @@ EMSCRIPTEN_KEEPALIVE int v4_snapshot(int id) {
     s->round_start_frame = b->round_start_frame;
     s->has_prev = b->has_prev;
     s->prev_frame = b->prev_frame;
-    s->tracker_v2 = b->tracker_v2;
-    s->tracker_g4 = b->tracker_g4;
+    s->tracker = b->tracker;
     s->active_ticks = b->active_ticks;
     s->last_action = b->last_action;
     s->next_bullet_id = b->next_bullet_id;
@@ -682,8 +541,7 @@ EMSCRIPTEN_KEEPALIVE int v4_restore(int id, int sid) {
     b->round_start_frame = s->round_start_frame;
     b->has_prev = s->has_prev;
     b->prev_frame = s->prev_frame;
-    b->tracker_v2 = s->tracker_v2;
-    b->tracker_g4 = s->tracker_g4;
+    b->tracker = s->tracker;
     b->active_ticks = s->active_ticks;
     b->last_action = s->last_action;
     b->next_bullet_id = s->next_bullet_id;

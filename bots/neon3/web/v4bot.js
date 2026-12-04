@@ -1,4 +1,4 @@
-// Native Neon pure-network bots (Neon 1, Neon 1.5, Neon 2, Neon 3, Neon 3激进版).
+// Native Neon 3 pure-network bots (Neon 3 & Neon 3 Aggressive).
 // Reads live authoritative state directly from kf_engine.wasm's render buffer
 // and schema-24 observation on every frame — ZERO shadow simulator, ZERO desync.
 import createV4Module from "./v4bot_core.js";
@@ -18,7 +18,7 @@ function loadModule() {
       return new URL("./" + path, import.meta.url).href;
     },
   }).then((m) => {
-    if (!m._v4_init()) throw new Error("v4 weights failed to load");
+    if (!m._v4_init()) throw new Error("Neon 3 weights failed to load");
     obsBufPtr = m._malloc(1038 * 4);
     return m;
   });
@@ -34,8 +34,8 @@ function ensureRenderBuf(m, floats) {
   return renderBufPtr;
 }
 
-/** kind: 0=Neon1, 1=Neon1.5, 2=Neon2, 3=Neon3, 4=Neon3激进版. */
-export async function loadV4(kind, getRenderBuffer, { maxFrames = 750 } = {}) {
+/** kind: 0 = Neon 3, 1 = Neon 3 Aggressive. */
+export async function loadNeon3(kind, getRenderBuffer, { maxFrames = 750 } = {}) {
   if (!WebAssembly.validate(SIMD_PROBE)) throw new Error("WebAssembly SIMD is not supported");
   const m = await loadModule();
   return () => {
@@ -55,7 +55,7 @@ export async function loadV4(kind, getRenderBuffer, { maxFrames = 750 } = {}) {
       stats() { return { meanMs: calls ? totalMs / calls : 0, maxMs, calls }; },
       capture() { return m._v4_snapshot(id); },
       restore(snap) {
-        if (snap && m._v4_restore(id, snap) !== 1) throw new Error("Neon snapshot restore failed");
+        if (snap && m._v4_restore(id, snap) !== 1) throw new Error("Neon 3 snapshot restore failed");
       },
       release(snap) { if (snap) m._v4_snapshot_free(snap); },
       close() { m._v4_free(id); },
