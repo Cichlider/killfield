@@ -127,6 +127,11 @@ bots/neon3/
 ├── web/
 │   ├── v4_bridge.cpp                # Zero-shadow-simulator WASM bridge reading live kf_engine.wasm
 │   └── v4bot.js                     # Browser ES module loader (with TAS snapshot support)
+├── weights/
+│   ├── g4_hydra_valcal.v4net4       # Champion Neon 3 weights (13.86 MB, ValCal + 4-way EMA Soup)
+│   ├── g4_expl_agg_bonus.v4net4     # Neon 3 Aggressive variant weights (13.86 MB)
+│   ├── g4_fastroll.v4net4           # V4-FastRoll 579K distilled search student (2.32 MB)
+│   └── g4_qhead.v4qmat              # Anti-symmetric low-rank 18×18 Q-head (1.26 MB)
 └── train/
     ├── train_v4_ppg.py              # Full PPO + PPG + League + QAT training loop
     ├── models_v4.py                 # V4-Hydra-SimBa PyTorch model & V4NET004 exporter
