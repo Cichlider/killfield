@@ -1,0 +1,36 @@
+{
+  "release": "Tank Trouble Gen 4 Champion (V4-Hydra-SimBa + Schema V4 + M2-H)",
+  "date_utc": "2026-11-23",
+  "training_summary": {
+    "base_frames": 2000158720,
+    "qat_frames": 2200436736,
+    "soup_members": ["ms_2099M.pt", "ms_2146M.pt", "ms_2170M.pt", "ms_2200M.pt"],
+    "qat_soup_vs_v35_400g": {"score_rate": 0.736, "wins": 229, "losses": 40, "draws": 131, "elo_vs_v35": 178, "flip_rate": 0.447},
+    "qat_int8_vs_fp32": {"logit_mae": 0.0378, "argmax_pct": 98.75, "kl": 0.000846, "val_mae": 0.00675},
+    "fastroll_80m": {"top1_match_pct": 94.19, "kl_pol": 0.0236, "wdl_mae": 0.0221, "vs_v35_200g_score": 0.637, "elo_vs_v35": 98},
+    "valcal_40k_games": {"records": 4920748, "wdl_ce_before": 0.8269, "wdl_ce_after": 0.6608, "ece_before": 0.1168, "ece_after": 0.0070, "policy_drift": 0.0},
+    "qhead_300k_roots": {"mae_before": 0.4207, "mae_after": 0.2237, "row_rank_acc_pct": 62.97, "swap_err": 0.0}
+  },
+  "artifacts": {
+    "g4_hydra_valcal.v4net4": {
+      "bytes": 13861920,
+      "sha256": "5222902390e94946b3ebc997f4cf92095ba7db809a695744996bbdb27c82691c"
+    },
+    "g4_hydra_qat_soup.v4net4": {
+      "bytes": 13861920,
+      "sha256": "c67369e6e5dabaec3499b0b2793a2748fa6cdd1a6e663817630024fc34d624ce"
+    },
+    "g4_fastroll.v4net4": {
+      "bytes": 2315296,
+      "sha256": "c8f10b8932b46466f3fc6da8a7196262ab2f29a6400d7908efb799930a30e4cd"
+    },
+    "g4_qhead.v4qmat": {
+      "bytes": 1255848,
+      "sha256": "1c73fc39f9792be10ac39eec81207d42ce735e5671beddd84ac528cecaece2de"
+    },
+    "g4_expl_agg_bonus.v4net4": {
+      "bytes": 13861920,
+      "sha256": "2de235e8ff4d47b9388a1eb1f51601ed15a9bf9dacf477f7281cce4f083af1180"
+    }
+  }
+}
