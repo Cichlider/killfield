@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T08:01:39.076Z",
+  "updated": "2026-12-05T10:36:40.345Z",
   "entries": [
     {
       "name": "Human",
@@ -1344,6 +1344,27 @@
       "trackHash": "63ed86f178164f16f758325bf9aeef67",
       "replay": "replays/63ed86f178164f16f758325bf9aeef67.json",
       "verifiedAt": "2026-10-16T21:31:41.945Z"
+    },
+    {
+      "name": "haha",
+      "github": null,
+      "submitter": "5c4a46cee2eb3d30",
+      "board": "hybrid",
+      "score": 8,
+      "wins": 8,
+      "losses": 15,
+      "doubleKills": 3,
+      "rounds": 26,
+      "seed": 878270890,
+      "frames": 9222,
+      "playerClass": "human",
+      "hybridMovementMatch": 0.16948601171112557,
+      "hybridMovementMatches": 1563,
+      "hybridMovementFrames": 9222,
+      "issue": 146,
+      "trackHash": "9ae7a4fab2b5e3e88067d82950e5c24d",
+      "replay": "replays/9ae7a4fab2b5e3e88067d82950e5c24d.json",
+      "verifiedAt": "2026-12-05T10:36:40.344Z"
     },
     {
       "name": "pyroghost htf dy kl hybr",
