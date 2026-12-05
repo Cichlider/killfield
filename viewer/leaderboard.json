@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05T10:36:40.345Z",
+  "updated": "2026-12-05T11:24:17.482Z",
   "entries": [
     {
       "name": "Human",
@@ -2562,6 +2562,27 @@
       "trackHash": "3d97e5203e081d46bf106172ac244451",
       "replay": "replays/3d97e5203e081d46bf106172ac244451.json",
       "verifiedAt": "2026-11-12T13:21:15.463Z"
+    },
+    {
+      "name": "test",
+      "github": null,
+      "submitter": "5c4a46cee2eb3d30",
+      "board": "hybrid",
+      "score": 1,
+      "wins": 1,
+      "losses": 1,
+      "doubleKills": 0,
+      "rounds": 2,
+      "seed": 1280983998,
+      "frames": 578,
+      "playerClass": "human",
+      "hybridMovementMatch": 0.21280276816608998,
+      "hybridMovementMatches": 123,
+      "hybridMovementFrames": 578,
+      "issue": 147,
+      "trackHash": "7ef682764483f86431a86455a53985fd",
+      "replay": "replays/7ef682764483f86431a86455a53985fd.json",
+      "verifiedAt": "2026-12-05T11:24:17.481Z"
     },
     {
       "name": "Rekursion",
