@@ -1,6 +1,27 @@
 {
-  "updated": "2026-12-08T08:22:44.700Z",
+  "updated": "2026-12-08T08:26:15.619Z",
   "entries": [
+    {
+      "name": "低调的黑客",
+      "github": null,
+      "submitter": "9b1e420fdaac6946",
+      "board": "laika",
+      "score": 197,
+      "wins": 197,
+      "losses": 3,
+      "doubleKills": 0,
+      "rounds": 200,
+      "seed": 4113822676,
+      "frames": 42957,
+      "playerClass": "human",
+      "hybridMovementMatch": 0.22422422422422422,
+      "hybridMovementMatches": 9632,
+      "hybridMovementFrames": 42957,
+      "issue": 149,
+      "trackHash": "a70792e903d00fd6b086904d06b9a653",
+      "replay": "replays/a70792e903d00fd6b086904d06b9a653.json",
+      "verifiedAt": "2026-12-08T08:26:15.618Z"
+    },
     {
       "name": "低调的黑客",
       "github": null,
