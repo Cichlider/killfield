@@ -1,6 +1,27 @@
 {
-  "updated": "2026-12-05T11:24:17.482Z",
+  "updated": "2026-12-08T08:22:44.700Z",
   "entries": [
+    {
+      "name": "低调的黑客",
+      "github": null,
+      "submitter": "9b1e420fdaac6946",
+      "board": "killfield",
+      "score": 195,
+      "wins": 195,
+      "losses": 3,
+      "doubleKills": 2,
+      "rounds": 200,
+      "seed": 3856726503,
+      "frames": 42214,
+      "playerClass": "human",
+      "hybridMovementMatch": 0.2231250296110295,
+      "hybridMovementMatches": 9419,
+      "hybridMovementFrames": 42214,
+      "issue": 148,
+      "trackHash": "bbab6a43c67a65830c8cb6df3517748e",
+      "replay": "replays/bbab6a43c67a65830c8cb6df3517748e.json",
+      "verifiedAt": "2026-12-08T08:22:44.699Z"
+    },
     {
       "name": "Human",
       "github": null,
