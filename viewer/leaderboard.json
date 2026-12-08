@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T08:26:15.619Z",
+  "updated": "2026-12-08T10:17:06.083Z",
   "entries": [
     {
       "name": "低调的黑客",
@@ -21,6 +21,27 @@
       "trackHash": "a70792e903d00fd6b086904d06b9a653",
       "replay": "replays/a70792e903d00fd6b086904d06b9a653.json",
       "verifiedAt": "2026-12-08T08:26:15.618Z"
+    },
+    {
+      "name": "低调的黑客",
+      "github": null,
+      "submitter": "9b1e420fdaac6946",
+      "board": "hybrid",
+      "score": 197,
+      "wins": 197,
+      "losses": 2,
+      "doubleKills": 1,
+      "rounds": 200,
+      "seed": 2026121005,
+      "frames": 47024,
+      "playerClass": "human",
+      "hybridMovementMatch": 0.21901582170806397,
+      "hybridMovementMatches": 10299,
+      "hybridMovementFrames": 47024,
+      "issue": 150,
+      "trackHash": "20f55b853b386cf9e4448f08d1f96bf1",
+      "replay": "replays/20f55b853b386cf9e4448f08d1f96bf1.json",
+      "verifiedAt": "2026-12-08T10:17:06.082Z"
     },
     {
       "name": "低调的黑客",
